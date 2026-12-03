@@ -4,7 +4,8 @@ import {
     expenses,
     transactions,
     trend,
-    piggy
+    piggy,
+    stocks
 } from "../Utils/icons";
 
 export const menuItems = [
@@ -36,6 +37,12 @@ export const menuItems = [
         id: 5,
         title: "Monthly Budget",
         icon: piggy,
+        link: "/dashboard"
+    },
+    {
+        id: 6,
+        title: "Analytics",
+        icon: stocks,
         link: "/dashboard"
     }
 ];
