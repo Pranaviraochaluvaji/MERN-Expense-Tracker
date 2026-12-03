@@ -66,6 +66,36 @@ export const GlobalProvider = ({ children }) => {
         }
     };
 
+    // Update income
+    const updateIncome = async (id, income) => {
+        setError(null);
+        setPendingRequests(prev => prev + 1);
+
+        try {
+            const response = await axios.put(
+                `${BASE_URL}update-income/${id}`,
+                income
+            );
+
+            const updatedIncome = response.data.income;
+
+            setIncomes(prev =>
+                prev.map(item =>
+                    item._id === id ? updatedIncome : item
+                )
+            );
+
+            return true;
+
+        } catch (err) {
+            handleError(err);
+            return false;
+
+        } finally {
+            setPendingRequests(prev => prev - 1);
+        }
+    };
+
     // Delete income
     const deleteIncome = async (id) => {
         setError(null);
@@ -132,6 +162,36 @@ export const GlobalProvider = ({ children }) => {
         }
     };
 
+    // Update expense
+    const updateExpense = async (id, expense) => {
+        setError(null);
+        setPendingRequests(prev => prev + 1);
+
+        try {
+            const response = await axios.put(
+                `${BASE_URL}update-expense/${id}`,
+                expense
+            );
+
+            const updatedExpense = response.data.expense;
+
+            setExpenses(prev =>
+                prev.map(item =>
+                    item._id === id ? updatedExpense : item
+                )
+            );
+
+            return true;
+
+        } catch (err) {
+            handleError(err);
+            return false;
+
+        } finally {
+            setPendingRequests(prev => prev - 1);
+        }
+    };
+
     // Delete expense
     const deleteExpense = async (id) => {
         setError(null);
@@ -194,11 +254,13 @@ export const GlobalProvider = ({ children }) => {
 
                 addIncome,
                 getIncomes,
+                updateIncome,
                 deleteIncome,
                 totalIncome,
 
                 addExpense,
                 getExpenses,
+                updateExpense,
                 deleteExpense,
                 totalExpenses,
 

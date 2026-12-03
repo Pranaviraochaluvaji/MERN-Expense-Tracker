@@ -1,37 +1,53 @@
 
 const ExpenseSchema = require("../models/expenseModel");
 
+// Common validation for adding and updating expenses
+const validateExpense = ({ title, amount, category, description, date }) => {
+
+    if (
+        typeof title !== "string" || !title.trim() ||
+        typeof description !== "string" || !description.trim() ||
+        typeof category !== "string" || !category.trim() ||
+        !date
+    ) {
+        return "All fields are required!";
+    }
+
+    if (
+        (typeof amount !== "number" && typeof amount !== "string") ||
+        !Number.isFinite(Number(amount)) ||
+        Number(amount) < 0.01
+    ) {
+        return "Amount must be at least 0.01!";
+    }
+
+    if (isNaN(new Date(date).getTime())) {
+        return "Invalid transaction date!";
+    }
+
+    if (description.trim().length > 200) {
+        return "Description cannot exceed 200 characters!";
+    }
+
+    return null;
+};
+
 // Add Expense
 exports.addExpense = async (req, res) => {
     try {
         const { title, amount, category, description, date } = req.body;
 
-        // Validate required fields
-        if (!title || !description || !date || !category) {
-            return res.status(400).json({
-                message: "All fields are required!"
-            });
-        }
+        const validationError = validateExpense(req.body);
 
-        // Validate amount
-        const numericAmount = Number(amount);
-
-        if (!Number.isFinite(numericAmount) || numericAmount < 0.01) {
+        if (validationError) {
             return res.status(400).json({
-                message: "Amount must be at least 0.01!"
-            });
-        }
-
-        // Validate date
-        if (isNaN(new Date(date).getTime())) {
-            return res.status(400).json({
-                message: "Invalid transaction date!"
+                message: validationError
             });
         }
 
         const expense = new ExpenseSchema({
             title: title.trim(),
-            amount: numericAmount,
+            amount: Number(amount),
             category,
             description: description.trim(),
             date
@@ -39,8 +55,9 @@ exports.addExpense = async (req, res) => {
 
         await expense.save();
 
-        return res.status(200).json({
-            message: "Expense added successfully"
+        return res.status(201).json({
+            message: "Expense added successfully",
+            expense
         });
 
     } catch (error) {
@@ -58,7 +75,7 @@ exports.addExpense = async (req, res) => {
     }
 };
 
-// Get Expenses
+// Get All Expenses
 exports.getExpenses = async (req, res) => {
     try {
         const expenses = await ExpenseSchema.find()
@@ -68,6 +85,65 @@ exports.getExpenses = async (req, res) => {
 
     } catch (error) {
         console.error("Get Expenses Error:", error);
+
+        return res.status(500).json({
+            message: "Server Error"
+        });
+    }
+};
+
+// Update Expense
+exports.updateExpense = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const { title, amount, category, description, date } = req.body;
+
+        const validationError = validateExpense(req.body);
+
+        if (validationError) {
+            return res.status(400).json({
+                message: validationError
+            });
+        }
+
+        const updatedExpense = await ExpenseSchema.findByIdAndUpdate(
+            id,
+            {
+                title: title.trim(),
+                amount: Number(amount),
+                category,
+                description: description.trim(),
+                date
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!updatedExpense) {
+            return res.status(404).json({
+                message: "Expense not found"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Expense updated successfully",
+            expense: updatedExpense
+        });
+
+    } catch (error) {
+        console.error("Update Expense Error:", error);
+
+        if (
+            error.name === "ValidationError" ||
+            error.name === "CastError"
+        ) {
+            return res.status(400).json({
+                message: error.message
+            });
+        }
 
         return res.status(500).json({
             message: "Server Error"
@@ -94,6 +170,12 @@ exports.deleteExpense = async (req, res) => {
 
     } catch (error) {
         console.error("Delete Expense Error:", error);
+
+        if (error.name === "CastError") {
+            return res.status(400).json({
+                message: "Invalid expense ID"
+            });
+        }
 
         return res.status(500).json({
             message: "Server Error"
