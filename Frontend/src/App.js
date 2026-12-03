@@ -7,7 +7,7 @@ import Navigation from "./Components/Navigation/navigation";
 import Dashboard from "./Components/Dashboard/dashboard";
 import Expenses from "./Components/Expenses/expenses";
 import Incomes from "./Components/Incomes/incomes";
-import History from "./Components/History/history";
+import Transactions from "./Components/Transactions/transactions";
 
 function App() {
     const [active, setActive] = useState(1);
@@ -17,7 +17,7 @@ function App() {
             case 1:
                 return <Dashboard />;
             case 2:
-                return <History />;
+                return <Transactions />;
             case 3:
                 return <Incomes />;
             case 4:
