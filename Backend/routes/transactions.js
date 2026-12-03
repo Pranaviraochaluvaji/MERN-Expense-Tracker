@@ -15,6 +15,13 @@ const {
     deleteExpense
 } = require("../controllers/expense");
 
+const {
+    setBudget,
+    getBudgets,
+    getBudgetByMonth,
+    deleteBudget
+} = require("../controllers/budget");
+
 // Income Routes
 router.post("/add-income", addIncome);
 router.get("/get-incomes", getIncomes);
@@ -26,5 +33,11 @@ router.post("/add-expense", addExpense);
 router.get("/get-expenses", getExpenses);
 router.put("/update-expense/:id", updateExpense);
 router.delete("/delete-expense/:id", deleteExpense);
+
+// Budget Routes
+router.put("/set-budget", setBudget);
+router.get("/get-budgets", getBudgets);
+router.get("/get-budget/:month", getBudgetByMonth);
+router.delete("/delete-budget/:month", deleteBudget);
 
 module.exports = router;

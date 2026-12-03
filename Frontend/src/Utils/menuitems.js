@@ -1,28 +1,41 @@
-import {dashboard, expenses, transactions, trend} from '../Utils/icons'
+
+import {
+    dashboard,
+    expenses,
+    transactions,
+    trend,
+    piggy
+} from "../Utils/icons";
 
 export const menuItems = [
     {
         id: 1,
-        title: 'Dashboard',
+        title: "Dashboard",
         icon: dashboard,
-        link: '/dashboard'
+        link: "/dashboard"
     },
     {
         id: 2,
         title: "View Transactions",
         icon: transactions,
-        link: "/dashboard",
+        link: "/dashboard"
     },
     {
         id: 3,
         title: "Incomes",
         icon: trend,
-        link: "/dashboard",
+        link: "/dashboard"
     },
     {
         id: 4,
         title: "Expenses",
         icon: expenses,
-        link: "/dashboard",
+        link: "/dashboard"
     },
-]
+    {
+        id: 5,
+        title: "Monthly Budget",
+        icon: piggy,
+        link: "/dashboard"
+    }
+];

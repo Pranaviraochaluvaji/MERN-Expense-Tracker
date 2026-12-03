@@ -8,6 +8,7 @@ import Dashboard from "./Components/Dashboard/dashboard";
 import Expenses from "./Components/Expenses/expenses";
 import Incomes from "./Components/Incomes/incomes";
 import Transactions from "./Components/Transactions/transactions";
+import Budget from "./Components/Budget/budget";
 
 function App() {
     const [active, setActive] = useState(1);
@@ -22,6 +23,8 @@ function App() {
                 return <Incomes />;
             case 4:
                 return <Expenses />;
+            case 5:
+                return <Budget />;
             default:
                 return <Dashboard />;
         }

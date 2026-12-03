@@ -12,6 +12,7 @@ export const GlobalProvider = ({ children }) => {
 
     const [incomes, setIncomes] = useState([]);
     const [expenses, setExpenses] = useState([]);
+    const [budgets, setBudgets] = useState([]);
     const [error, setError] = useState(null);
     const [pendingRequests, setPendingRequests] = useState(0);
 
@@ -25,6 +26,8 @@ export const GlobalProvider = ({ children }) => {
             "Something went wrong. Please try again."
         );
     };
+
+    // ==================== INCOME ====================
 
     // Fetch all incomes
     const getIncomes = async () => {
@@ -122,6 +125,8 @@ export const GlobalProvider = ({ children }) => {
         );
     };
 
+    // ==================== EXPENSES ====================
+
     // Fetch all expenses
     const getExpenses = async () => {
         setPendingRequests(prev => prev + 1);
@@ -218,6 +223,194 @@ export const GlobalProvider = ({ children }) => {
         );
     };
 
+    // ==================== BUDGET ====================
+
+    // Fetch all monthly budgets
+    const getBudgets = async () => {
+        setPendingRequests(prev => prev + 1);
+
+        try {
+            const response = await axios.get(
+                `${BASE_URL}get-budgets`
+            );
+
+            setBudgets(response.data);
+            return true;
+
+        } catch (err) {
+            handleError(err);
+            return false;
+
+        } finally {
+            setPendingRequests(prev => prev - 1);
+        }
+    };
+
+    // Create or update monthly budget
+    const setBudget = async (budgetData) => {
+        setError(null);
+        setPendingRequests(prev => prev + 1);
+
+        try {
+            const response = await axios.put(
+                `${BASE_URL}set-budget`,
+                budgetData
+            );
+
+            const savedBudget = response.data.budget;
+
+            setBudgets(prev => [
+                ...prev.filter(
+                    item => item.month !== savedBudget.month
+                ),
+                savedBudget
+            ].sort(
+                (a, b) => b.month.localeCompare(a.month)
+            ));
+
+            return true;
+
+        } catch (err) {
+            handleError(err);
+            return false;
+
+        } finally {
+            setPendingRequests(prev => prev - 1);
+        }
+    };
+
+    // Delete monthly budget
+    const deleteBudget = async (month) => {
+        setError(null);
+        setPendingRequests(prev => prev + 1);
+
+        try {
+            await axios.delete(
+                `${BASE_URL}delete-budget/${month}`
+            );
+
+            setBudgets(prev =>
+                prev.filter(item => item.month !== month)
+            );
+
+            return true;
+
+        } catch (err) {
+            handleError(err);
+            return false;
+
+        } finally {
+            setPendingRequests(prev => prev - 1);
+        }
+    };
+
+    // Retrieve budget from local state
+    const getBudgetByMonth = (month) => {
+        return budgets.find(
+            item => item.month === month
+        ) || null;
+    };
+
+    // Convert a date into YYYY-MM
+    const getMonthKey = (value = new Date()) => {
+        const date = new Date(value);
+
+        if (isNaN(date.getTime())) {
+            return "";
+        }
+
+        const year = date.getFullYear();
+
+        const month = String(
+            date.getMonth() + 1
+        ).padStart(2, "0");
+
+        return `${year}-${month}`;
+    };
+
+    // Calculate expenses for a specific month
+    const monthlyExpenses = (month = getMonthKey()) => {
+        return expenses
+            .filter(expense =>
+                getMonthKey(expense.date) === month
+            )
+            .reduce(
+                (total, expense) =>
+                    total + Number(expense.amount),
+                0
+            );
+    };
+
+    // Calculate income for a specific month
+    const monthlyIncome = (month = getMonthKey()) => {
+        return incomes
+            .filter(income =>
+                getMonthKey(income.date) === month
+            )
+            .reduce(
+                (total, income) =>
+                    total + Number(income.amount),
+                0
+            );
+    };
+
+    // Calculate budget utilization and alerts
+    const budgetSummary = (month = getMonthKey()) => {
+
+        const budgetRecord = getBudgetByMonth(month);
+        const spent = monthlyExpenses(month);
+
+        if (!budgetRecord) {
+            return {
+                month,
+                hasBudget: false,
+                budget: 0,
+                spent,
+                remaining: null,
+                utilization: null,
+                status: "not-set",
+                message: "No budget set for this month."
+            };
+        }
+
+        const budget = Number(budgetRecord.amount);
+
+        const remaining = budget - spent;
+
+        const utilization = budget > 0
+            ? (spent / budget) * 100
+            : 0;
+
+        let status = "safe";
+        let message = "You are within your monthly budget.";
+
+        if (utilization > 100) {
+            status = "exceeded";
+            message = "Budget exceeded! Review your spending.";
+
+        } else if (utilization >= 100) {
+            status = "limit-reached";
+            message = "You have reached your monthly budget limit.";
+
+        } else if (utilization >= 80) {
+            status = "warning";
+            message = "Warning! You are approaching your budget limit.";
+        }
+
+        return {
+            month,
+            hasBudget: true,
+            budget,
+            spent,
+            remaining,
+            utilization,
+            status,
+            message
+        };
+    };
+
+    // ==================== FINANCIAL SUMMARY ====================
+
     // Calculate available balance
     const totalBalance = () => {
         return totalIncome() - totalExpenses();
@@ -251,6 +444,7 @@ export const GlobalProvider = ({ children }) => {
             value={{
                 incomes,
                 expenses,
+                budgets,
 
                 addIncome,
                 getIncomes,
@@ -263,6 +457,15 @@ export const GlobalProvider = ({ children }) => {
                 updateExpense,
                 deleteExpense,
                 totalExpenses,
+
+                getBudgets,
+                setBudget,
+                deleteBudget,
+                getBudgetByMonth,
+                getMonthKey,
+                monthlyExpenses,
+                monthlyIncome,
+                budgetSummary,
 
                 totalBalance,
                 savingsRate,
