@@ -1,9 +1,8 @@
 
 const ExpenseSchema = require("../models/expenseModel");
 
-// Common validation for adding and updating expenses
+// Common validation
 const validateExpense = ({ title, amount, category, description, date }) => {
-
     if (
         typeof title !== "string" || !title.trim() ||
         typeof description !== "string" || !description.trim() ||
@@ -46,9 +45,10 @@ exports.addExpense = async (req, res) => {
         }
 
         const expense = new ExpenseSchema({
+            user: req.user._id,
             title: title.trim(),
             amount: Number(amount),
-            category,
+            category: category.trim(),
             description: description.trim(),
             date
         });
@@ -75,11 +75,12 @@ exports.addExpense = async (req, res) => {
     }
 };
 
-// Get All Expenses
+// Get User's Expenses
 exports.getExpenses = async (req, res) => {
     try {
-        const expenses = await ExpenseSchema.find()
-            .sort({ createdAt: -1 });
+        const expenses = await ExpenseSchema.find({
+            user: req.user._id
+        }).sort({ createdAt: -1 });
 
         return res.status(200).json(expenses);
 
@@ -92,11 +93,10 @@ exports.getExpenses = async (req, res) => {
     }
 };
 
-// Update Expense
+// Update User's Expense
 exports.updateExpense = async (req, res) => {
     try {
         const { id } = req.params;
-
         const { title, amount, category, description, date } = req.body;
 
         const validationError = validateExpense(req.body);
@@ -107,14 +107,19 @@ exports.updateExpense = async (req, res) => {
             });
         }
 
-        const updatedExpense = await ExpenseSchema.findByIdAndUpdate(
-            id,
+        const updatedExpense = await ExpenseSchema.findOneAndUpdate(
             {
-                title: title.trim(),
-                amount: Number(amount),
-                category,
-                description: description.trim(),
-                date
+                _id: id,
+                user: req.user._id
+            },
+            {
+                $set: {
+                    title: title.trim(),
+                    amount: Number(amount),
+                    category: category.trim(),
+                    description: description.trim(),
+                    date
+                }
             },
             {
                 new: true,
@@ -151,12 +156,15 @@ exports.updateExpense = async (req, res) => {
     }
 };
 
-// Delete Expense
+// Delete User's Expense
 exports.deleteExpense = async (req, res) => {
     try {
         const { id } = req.params;
 
-        const expense = await ExpenseSchema.findByIdAndDelete(id);
+        const expense = await ExpenseSchema.findOneAndDelete({
+            _id: id,
+            user: req.user._id
+        });
 
         if (!expense) {
             return res.status(404).json({

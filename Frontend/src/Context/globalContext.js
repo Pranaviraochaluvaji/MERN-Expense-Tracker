@@ -1,10 +1,5 @@
-
 import React, { useState, useContext } from "react";
-import axios from "axios";
-
-const BASE_URL =
-    process.env.REACT_APP_API_URL ||
-    "http://localhost:5000/api/v1/";
+import api from "../Utils/api";
 
 const GlobalContext = React.createContext();
 
@@ -34,9 +29,7 @@ export const GlobalProvider = ({ children }) => {
         setPendingRequests(prev => prev + 1);
 
         try {
-            const response = await axios.get(
-                `${BASE_URL}get-incomes`
-            );
+            const response = await api.get(`get-incomes`);
 
             setIncomes(response.data);
             return true;
@@ -55,10 +48,7 @@ export const GlobalProvider = ({ children }) => {
         setError(null);
 
         try {
-            await axios.post(
-                `${BASE_URL}add-income`,
-                income
-            );
+            await api.post(`add-income`, income);
 
             await getIncomes();
             return true;
@@ -75,10 +65,7 @@ export const GlobalProvider = ({ children }) => {
         setPendingRequests(prev => prev + 1);
 
         try {
-            const response = await axios.put(
-                `${BASE_URL}update-income/${id}`,
-                income
-            );
+            const response = await api.put(`update-income/${id}`, income);
 
             const updatedIncome = response.data.income;
 
@@ -104,9 +91,7 @@ export const GlobalProvider = ({ children }) => {
         setError(null);
 
         try {
-            await axios.delete(
-                `${BASE_URL}delete-income/${id}`
-            );
+            await api.delete(`delete-income/${id}`);
 
             await getIncomes();
             return true;
@@ -132,9 +117,7 @@ export const GlobalProvider = ({ children }) => {
         setPendingRequests(prev => prev + 1);
 
         try {
-            const response = await axios.get(
-                `${BASE_URL}get-expenses`
-            );
+            const response = await api.get(`get-expenses`);
 
             setExpenses(response.data);
             return true;
@@ -153,10 +136,7 @@ export const GlobalProvider = ({ children }) => {
         setError(null);
 
         try {
-            await axios.post(
-                `${BASE_URL}add-expense`,
-                expense
-            );
+            await api.post(`add-expense`, expense);
 
             await getExpenses();
             return true;
@@ -173,10 +153,7 @@ export const GlobalProvider = ({ children }) => {
         setPendingRequests(prev => prev + 1);
 
         try {
-            const response = await axios.put(
-                `${BASE_URL}update-expense/${id}`,
-                expense
-            );
+            const response = await api.put(`update-expense/${id}`, expense);
 
             const updatedExpense = response.data.expense;
 
@@ -202,9 +179,7 @@ export const GlobalProvider = ({ children }) => {
         setError(null);
 
         try {
-            await axios.delete(
-                `${BASE_URL}delete-expense/${id}`
-            );
+            await api.delete(`delete-expense/${id}`);
 
             await getExpenses();
             return true;
@@ -230,9 +205,7 @@ export const GlobalProvider = ({ children }) => {
         setPendingRequests(prev => prev + 1);
 
         try {
-            const response = await axios.get(
-                `${BASE_URL}get-budgets`
-            );
+            const response = await api.get(`get-budgets`);
 
             setBudgets(response.data);
             return true;
@@ -252,10 +225,7 @@ export const GlobalProvider = ({ children }) => {
         setPendingRequests(prev => prev + 1);
 
         try {
-            const response = await axios.put(
-                `${BASE_URL}set-budget`,
-                budgetData
-            );
+            const response = await api.put(`set-budget`, budgetData);
 
             const savedBudget = response.data.budget;
 
@@ -285,9 +255,7 @@ export const GlobalProvider = ({ children }) => {
         setPendingRequests(prev => prev + 1);
 
         try {
-            await axios.delete(
-                `${BASE_URL}delete-budget/${month}`
-            );
+            await api.delete(`delete-budget/${month}`);
 
             setBudgets(prev =>
                 prev.filter(item => item.month !== month)

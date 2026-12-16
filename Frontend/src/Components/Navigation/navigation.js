@@ -2,8 +2,10 @@
 import React from "react";
 import styled from "styled-components";
 import { menuItems } from "../../Utils/menuitems";
+import { useAuth } from "../../Context/authContext";
 
 function Navigation({ active, setActive }) {
+    const { user, logout } = useAuth();
     return (
         <NavStyled>
             <div className="user-con">
@@ -36,11 +38,33 @@ function Navigation({ active, setActive }) {
             </ul>
 
             <div className="bottom-nav">
-                <div className="footer-text">
-                    <p>SpendWise v1.0</p>
-                    <span>Manage money smarter.</span>
-                </div>
-            </div>
+
+    <div className="account-info">
+        <div className="avatar">
+            {user?.name?.charAt(0).toUpperCase() || "U"}
+        </div>
+
+        <div className="account-text">
+            <h4>{user?.name}</h4>
+            <p>{user?.email}</p>
+        </div>
+    </div>
+
+    <button
+        type="button"
+        className="logout-btn"
+        onClick={logout}
+    >
+        <i className="fa-solid fa-right-from-bracket"></i>
+        Sign Out
+    </button>
+
+    <div className="footer-text">
+        <p>SpendWise v1.0</p>
+        <span>Manage money smarter.</span>
+    </div>
+
+</div>
         </NavStyled>
     );
 }
@@ -160,6 +184,62 @@ const NavStyled = styled.nav`
             }
         }
     }
+        .account-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #047857;
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+}
+
+.account-text {
+    min-width: 0;
+
+    h4 {
+        color: #FFFFFF;
+        font-size: 0.9rem;
+        overflow-wrap: anywhere;
+    }
+
+    p {
+        color: #94A3B8;
+        font-size: 0.7rem;
+        overflow-wrap: anywhere;
+    }
+}
+
+.logout-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    background: #1E293B;
+    color: #FCA5A5;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    margin-bottom: 1rem;
+
+    &:hover {
+        background: #7F1D1D;
+        color: #FFFFFF;
+    }
+}
 
     .bottom-nav {
         border-top: 1px solid #334155;

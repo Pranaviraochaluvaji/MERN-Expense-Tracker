@@ -8,7 +8,7 @@ const isValidMonth = (month) => {
     );
 };
 
-// Create or Update Monthly Budget
+// Create or Update User's Monthly Budget
 exports.setBudget = async (req, res) => {
     try {
         const { month, amount } = req.body;
@@ -33,10 +33,17 @@ exports.setBudget = async (req, res) => {
         }
 
         const budget = await BudgetSchema.findOneAndUpdate(
-            { month },
+            {
+                user: req.user._id,
+                month
+            },
             {
                 $set: {
                     amount: numericAmount
+                },
+                $setOnInsert: {
+                    user: req.user._id,
+                    month
                 }
             },
             {
@@ -73,11 +80,12 @@ exports.setBudget = async (req, res) => {
     }
 };
 
-// Get All Monthly Budgets
+// Get User's Monthly Budgets
 exports.getBudgets = async (req, res) => {
     try {
-        const budgets = await BudgetSchema.find()
-            .sort({ month: -1 });
+        const budgets = await BudgetSchema.find({
+            user: req.user._id
+        }).sort({ month: -1 });
 
         return res.status(200).json(budgets);
 
@@ -90,7 +98,7 @@ exports.getBudgets = async (req, res) => {
     }
 };
 
-// Get Budget for a Specific Month
+// Get User's Budget for a Specific Month
 exports.getBudgetByMonth = async (req, res) => {
     try {
         const { month } = req.params;
@@ -101,7 +109,10 @@ exports.getBudgetByMonth = async (req, res) => {
             });
         }
 
-        const budget = await BudgetSchema.findOne({ month });
+        const budget = await BudgetSchema.findOne({
+            user: req.user._id,
+            month
+        });
 
         return res.status(200).json(budget);
 
@@ -114,7 +125,7 @@ exports.getBudgetByMonth = async (req, res) => {
     }
 };
 
-// Delete Monthly Budget
+// Delete User's Monthly Budget
 exports.deleteBudget = async (req, res) => {
     try {
         const { month } = req.params;
@@ -126,6 +137,7 @@ exports.deleteBudget = async (req, res) => {
         }
 
         const budget = await BudgetSchema.findOneAndDelete({
+            user: req.user._id,
             month
         });
 

@@ -1,6 +1,8 @@
 
 const router = require("express").Router();
 
+const protect = require("../middleware/authMiddleware");
+
 const {
     addIncome,
     getIncomes,
@@ -21,6 +23,9 @@ const {
     getBudgetByMonth,
     deleteBudget
 } = require("../controllers/budget");
+
+// Protect all financial routes
+router.use(protect);
 
 // Income Routes
 router.post("/add-income", addIncome);

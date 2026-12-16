@@ -1,7 +1,7 @@
 
 const IncomeSchema = require("../models/incomeModel");
 
-// Common validation for adding and updating income
+// Common validation
 const validateIncome = ({ title, amount, category, description, date }) => {
     if (
         typeof title !== "string" || !title.trim() ||
@@ -45,9 +45,10 @@ exports.addIncome = async (req, res) => {
         }
 
         const income = new IncomeSchema({
+            user: req.user._id,
             title: title.trim(),
             amount: Number(amount),
-            category,
+            category: category.trim(),
             description: description.trim(),
             date
         });
@@ -74,11 +75,12 @@ exports.addIncome = async (req, res) => {
     }
 };
 
-// Get All Incomes
+// Get User's Incomes
 exports.getIncomes = async (req, res) => {
     try {
-        const incomes = await IncomeSchema.find()
-            .sort({ createdAt: -1 });
+        const incomes = await IncomeSchema.find({
+            user: req.user._id
+        }).sort({ createdAt: -1 });
 
         return res.status(200).json(incomes);
 
@@ -91,11 +93,10 @@ exports.getIncomes = async (req, res) => {
     }
 };
 
-// Update Income
+// Update User's Income
 exports.updateIncome = async (req, res) => {
     try {
         const { id } = req.params;
-
         const { title, amount, category, description, date } = req.body;
 
         const validationError = validateIncome(req.body);
@@ -106,14 +107,19 @@ exports.updateIncome = async (req, res) => {
             });
         }
 
-        const updatedIncome = await IncomeSchema.findByIdAndUpdate(
-            id,
+        const updatedIncome = await IncomeSchema.findOneAndUpdate(
             {
-                title: title.trim(),
-                amount: Number(amount),
-                category,
-                description: description.trim(),
-                date
+                _id: id,
+                user: req.user._id
+            },
+            {
+                $set: {
+                    title: title.trim(),
+                    amount: Number(amount),
+                    category: category.trim(),
+                    description: description.trim(),
+                    date
+                }
             },
             {
                 new: true,
@@ -150,12 +156,15 @@ exports.updateIncome = async (req, res) => {
     }
 };
 
-// Delete Income
+// Delete User's Income
 exports.deleteIncome = async (req, res) => {
     try {
         const { id } = req.params;
 
-        const income = await IncomeSchema.findByIdAndDelete(id);
+        const income = await IncomeSchema.findOneAndDelete({
+            _id: id,
+            user: req.user._id
+        });
 
         if (!income) {
             return res.status(404).json({
