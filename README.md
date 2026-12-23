@@ -1,160 +1,96 @@
-# Expense Tracker Application
+# SpendWise – Personal Finance & Test Automation
 
-A comprehensive financial tracking application built with the MERN stack (MongoDB, Express, React, Node.js) that allows users to track their incomes and expenses with a beautiful UI and insightful visualizations.
-
-![Expense Tracker App](./Frontend/public/4.png)
+SpendWise is an enhanced MERN-based personal finance management
+application with integrated API and UI test automation using Python,
+Pytest and Selenium WebDriver.
 
 ## Features
 
-- **Interactive Dashboard**: Visualize your financial data with charts and statistics
-- **Income & Expense Tracking**: Add, view, and delete both income and expense entries
-- **Transaction History**: Track your recent financial activities
-- **Category Management**: Organize transactions by categories
-- **Responsive Design**: Works on desktop and mobile devices
-- **Real-time Updates**: Data updates immediately when changes are made
+- Interactive financial dashboard with INR currency formatting
+- Income and expense management with CRUD operations
+- Monthly budgeting and spending alerts
+- Financial analytics and savings insights
+- Transaction search, filtering, sorting and CSV export
+- JWT-based authentication and password recovery
+- User-specific data isolation
+- Input validation and API error handling
 
 ## Tech Stack
 
-### Frontend
-- React.js
-- Styled Components
-- Chart.js
-- Axios
-- FontAwesome Icons
-- Moment.js
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, Styled Components, Chart.js |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcrypt |
+| Automation | Python, Pytest, Selenium WebDriver, Requests |
+| Reporting | Pytest HTML |
+| Version Control | Git, GitHub |
 
-### Backend
-- Node.js
-- Express.js
-- MongoDB (with Mongoose ODM)
-- CORS for cross-origin resource sharing
-- Dotenv for environment variables
+## Test Automation
+
+The project includes a Python-based automation framework
+using the Page Object Model design pattern.
+
+| Test Module | Passed |
+|---|---:|
+| API Health | 4 |
+| Authentication API | 11 |
+| Income API | 12 |
+| Expense API | 12 |
+| Budget API | 16 |
+| User Data Isolation | 9 |
+| Password Reset Validation | 6 |
+| Login UI | 6 |
+| Session Management UI | 3 |
+| Total | 79 |
+
+### Test Results
+
+- API tests passed: 70
+- Selenium UI tests passed: 9
+- Pass rate across completed runs: 100%
+- UI suite execution time: 1 minute 19 seconds
+
+### Testing Techniques
+
+- Functional Testing
+- REST API Testing
+- UI Automation
+- Positive and Negative Testing
+- Boundary Value Testing
+- Regression Testing
+- Authentication and Session Testing
+- Automated HTML Reporting
 
 ## Project Structure
 
-```
-expense-tracker/
-├── frontend/                 # React frontend
-│   ├── public/
-│   └── src/
-│       ├── Components/       # React components
-│       ├── Context/          # Global context API
-│       ├── Styles/           # Global styles
-│       ├── Utils/            # Utility functions
-│       ├── img/              # Image assets
-│       ├── App.js            # Main application component
-│       └── index.js          # Entry point
-└── backend/                  # Express backend
-    ├── controllers/          # Route controllers
-    ├── db/                   # Database connection
-    ├── models/               # MongoDB models
-    ├── routes/               # API routes
-    └── app.js                # Express app setup
-```
+    SpendWise/
+    ├── Frontend/
+    ├── Backend/
+    ├── Automation/
+    │   ├── config/
+    │   ├── pages/
+    │   ├── tests/
+    │   │   ├── api/
+    │   │   └── ui/
+    │   ├── requirements.txt
+    │   └── pytest.ini
+    ├── README.md
+    └── LICENSE
 
-## Installation
+## Project Status
 
-### Prerequisites
-- Node.js (v14 or higher)
-- MongoDB database
+Core financial features and authentication are implemented.
+Additional financial UI automation is in progress.
 
-### Clone the Repository
-```bash
-git clone https://github.com/yourusername/expense-tracker.git
-cd expense-tracker
-```
+## Acknowledgements
 
-### Backend Setup
-1. Navigate to the backend directory:
-```bash
-cd backend
-```
+Extended from the original open-source
+[Expense Tracker](https://github.com/Koooowal/expense-tracker).
 
-2. Install dependencies:
-```bash
-npm install
-```
-
-3. Create a `.env` file in the backend directory with the following variables:
-```
-PORT=5000
-MONGO_URL=your_mongodb_connection_string
-```
-
-4. Start the backend server:
-```bash
-npm start
-```
-
-### Frontend Setup
-1. Open a new terminal and navigate to the frontend directory:
-```bash
-cd frontend
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-3. Start the frontend development server:
-```bash
-npm start
-```
-
-4. Access the application at `http://localhost:3000`
-
-## API Endpoints
-
-### Income Endpoints
-- **POST** `/api/v1/add-income`: Add new income
-- **GET** `/api/v1/get-incomes`: Get all incomes
-- **DELETE** `/api/v1/delete-income/:id`: Delete specific income
-
-### Expense Endpoints
-- **POST** `/api/v1/add-expense`: Add new expense
-- **GET** `/api/v1/get-expenses`: Get all expenses
-- **DELETE** `/api/v1/delete-expense/:id`: Delete specific expense
-
-## Component Overview
-
-### Main Components
-- **Dashboard**: Displays financial overview with charts and statistics
-- **Incomes**: Manages income transactions
-- **Expenses**: Manages expense transactions
-- **History**: Shows recent transactions
-- **Form**: Reusable form for adding transactions
-- **Navigation**: App navigation menu
-
-### State Management
-The application uses React Context API for global state management, allowing components to access and modify financial data from anywhere in the application.
-
-## Styling
-
-The application uses styled-components for styling, with a consistent color scheme and responsive design. The main visual features include:
-
-- **Orb**: A gradient background element that moves around the screen
-- **Custom Buttons**: Styled buttons for actions
-- **Cards**: Styled containers for different sections
-- **Responsive Layouts**: Grid and flex layouts that adapt to different screen sizes
-
-## Future Enhancements
-
-- User authentication and accounts
-- Budget planning features
-- Financial goals tracking
-- Export data functionality
-- Dark mode support
-- Multiple currency support
+The original MIT license and attribution are retained.
 
 ## License
 
-[MIT](LICENSE)
-
-## Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+MIT License.
