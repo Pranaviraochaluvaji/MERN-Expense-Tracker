@@ -391,6 +391,17 @@ The original MIT license and attribution are retained.
 This repository includes additional application enhancements,
 test automation, QA documentation and CI configuration.
 
+## Project Contributors
+
+SpendWise is a collaborative project developed and enhanced by:
+
+- [Pranavi Rao Chaluvaji](https://github.com/Pranaviraochaluvaji)
+- [Manvitha Yamsani](https://github.com/Yamsanimanvitha)
+
+This project demonstrates collaborative software development,
+test automation, quality assurance and continuous integration.
+
+
 ## License
 
 Distributed under the [MIT License](LICENSE).
