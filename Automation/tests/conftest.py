@@ -1,20 +1,26 @@
 import pytest
 import requests
 from uuid import uuid4
-
-from config.settings import API_URL, TIMEOUT
+from utils.db_cleanup import cleanup_test_user
+from config.settings import API_URL, TIMEOUT, EDGE_DRIVER_PATH
 from selenium import webdriver
 from selenium.webdriver.edge.service import Service
-from config.settings import EDGE_DRIVER_PATH
 
 
 @pytest.fixture
 def user_data():
-    return {
+    data = {
         "name": "Automation Test User",
         "email": f"qa_{uuid4().hex}@example.com",
         "password": "SpendWise@Test123"
     }
+
+    original_email = data["email"]
+
+    try:
+        yield data
+    finally:
+        cleanup_test_user(original_email)
 
 
 @pytest.fixture
@@ -22,7 +28,7 @@ def registered_user(user_data):
     response = requests.post(
         f"{API_URL}/auth/register",
         json=user_data,
-        timeout=TIMEOUT
+        timeout=60
     )
 
     assert response.status_code == 201
@@ -41,11 +47,21 @@ def auth_headers(registered_user):
     }
 
 
-
 @pytest.fixture
-def driver():
+def driver(tmp_path):
     options = webdriver.EdgeOptions()
-    options.add_argument("--start-maximized")
+    options.add_argument("--headless=new")
+    options.add_argument("--window-size=1920,1080")
+
+    # Moved before browser initialization so preferences are actually applied
+    options.add_experimental_option(
+        "prefs",
+        {
+            "download.default_directory": str(tmp_path.resolve()),
+            "download.prompt_for_download": False,
+            "download.directory_upgrade": True
+        }
+    )
 
     if EDGE_DRIVER_PATH:
         service = Service(executable_path=EDGE_DRIVER_PATH)
@@ -57,6 +73,6 @@ def driver():
         browser = webdriver.Edge(options=options)
 
     try:
-        yield browser
+         yield browser
     finally:
         browser.quit()

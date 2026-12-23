@@ -61,30 +61,22 @@ function Form() {
 
         setFormError("");
 
-        const success = await addIncome({
-    ...inputState,
-    title: title.trim(),
-    amount: Number(amount),
-    description: description.trim()
-});
-
-if (success) {
-    setInputState({
-        title: "",
-        amount: "",
-        date: null,
-        category: "",
-        description: "",
-    });
-}
-
-        setInputState({
-            title: "",
-            amount: "",
-            date: null,
-            category: "",
-            description: "",
+                const success = await addIncome({
+            ...inputState,
+            title: title.trim(),
+            amount: Number(amount),
+            description: description.trim()
         });
+
+        if (success) {
+            setInputState({
+                title: "",
+                amount: "",
+                date: null,
+                category: "",
+                description: "",
+            });
+        }
     };
 
     return (

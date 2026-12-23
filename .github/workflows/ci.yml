@@ -1,0 +1,141 @@
+
+name: SpendWise CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/spendwise-enhancements
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-build:
+    name: Frontend Build Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: Frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
+  api-regression:
+    name: Automated API Regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+
+    env:
+      PORT: 5001
+      MONGO_URL: mongodb://127.0.0.1:27017/expense_tracker_test
+      FRONTEND_URL: http://localhost:3001
+      NODE_ENV: test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: Backend/package-lock.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: Automation/requirements.txt
+
+      - name: Install backend dependencies
+        working-directory: Backend
+        run: npm ci
+
+      - name: Install automation dependencies
+        working-directory: Automation
+        run: python -m pip install -r requirements.txt
+
+      - name: Wait for MongoDB
+        working-directory: Automation
+        run: |
+          python - <<'PY'
+          import time
+          from pymongo import MongoClient
+
+          for attempt in range(30):
+              try:
+                  with MongoClient(
+                      "mongodb://127.0.0.1:27017",
+                      serverSelectionTimeoutMS=2000
+                  ) as client:
+                      client.admin.command("ping")
+                  print("MongoDB is ready")
+                  break
+              except Exception:
+                  time.sleep(2)
+          else:
+              raise RuntimeError("MongoDB did not start")
+          PY
+
+      - name: Start backend test server
+        working-directory: Backend
+        run: |
+          export JWT_SECRET="$(node -e "process.stdout.write(require('crypto').randomBytes(64).toString('hex'))")"
+          nohup node app.js > backend-ci.log 2>&1 &
+
+      - name: Wait for backend readiness
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent http://localhost:5001/; then
+              echo "Backend is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat Backend/backend-ci.log
+          exit 1
+
+      - name: Run API regression tests
+        working-directory: Automation
+        run: |
+          python -m pytest tests/api/ -v --tb=short \
+            --html=reports/ci_api_report.html \
+            --self-contained-html \
+            --junitxml=reports/ci_api_results.xml
+
+      - name: Upload test reports and backend logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spendwise-api-test-results
+          path: |
+            Automation/reports/
+            Backend/backend-ci.log
+          retention-days: 14

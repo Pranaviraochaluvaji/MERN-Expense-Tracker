@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Binary documentation files
+*.pdf binary
+*.xlsx binary

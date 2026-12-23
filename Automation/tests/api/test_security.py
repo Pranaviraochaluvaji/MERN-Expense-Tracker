@@ -1,7 +1,7 @@
 import pytest
 import requests
 from uuid import uuid4
-
+from utils.db_cleanup import cleanup_test_user
 from config.settings import API_URL, TIMEOUT
 
 pytestmark = pytest.mark.security
@@ -9,22 +9,27 @@ pytestmark = pytest.mark.security
 
 @pytest.fixture
 def second_user_headers():
-    response = requests.post(
-        f"{API_URL}/auth/register",
-        json={
-            "name": "Second Automation User",
-            "email": f"qa_{uuid4().hex}@example.com",
-            "password": "SpendWise@Test456"
-        },
-        timeout=TIMEOUT
-    )
+    email = f"qa_{uuid4().hex}@example.com"
 
-    assert response.status_code == 201
+    try:
+        response = requests.post(
+            f"{API_URL}/auth/register",
+            json={
+                "name": "Second Automation User",
+                "email": email,
+                "password": "SpendWise@Test456"
+            },
+            timeout=TIMEOUT
+        )
 
-    return {
-        "Authorization": f"Bearer {response.json()['token']}"
-    }
+        assert response.status_code == 201
 
+        yield {
+            "Authorization": f"Bearer {response.json()['token']}"
+        }
+
+    finally:
+        cleanup_test_user(email)
 
 @pytest.fixture(params=["income", "expense"])
 def owner_transaction(request, auth_headers):
